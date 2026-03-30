@@ -70,6 +70,8 @@ SUBAUTHORITY_PAT = (u"^(?:(.*)@)?(%s|%s|%s)(?::([0-9]{0,5}))?$") % (
 )
 SUBAUTHORITY_RE = re.compile(SUBAUTHORITY_PAT, re.UNICODE | re.DOTALL)
 
+_CONTAINS_CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f]")
+
 UNRESERVED_CHARS = set(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-~"
 )
@@ -352,6 +354,9 @@ def parse_url(url):
     if not url:
         # Empty
         return Url()
+
+    if _CONTAINS_CONTROL_CHAR_RE.search(url):
+        raise LocationParseError(url)
 
     source_url = url
     if not SCHEME_RE.search(url):
